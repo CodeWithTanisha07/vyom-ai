@@ -4,6 +4,7 @@ Turning vague project requests into clear actionable project briefs.
 
 Live demo: https://curious-syrniki-efb004.netlify.app/
 
+
 Built by Tanisha Marwah (solo participant) for CodeWarriors India 2026, Round 2.
 
 ## The problem
