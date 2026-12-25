@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VYOM AI | Vague request to clear brief</title>
+<style>
+:root{color-scheme:dark;--bg:#0f1428;--card:#18213f;--edge:#2b3766;--txt:#e6eaf6;--mut:#b9c2dc;--blue:#4876cf;--grn:#8bc34a;--yel:#f5c518;--cya:#22b8e8;--org:#f5a623;--pur:#8b5cf6}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.5 Calibri,"Segoe UI",system-ui,sans-serif}
+.wrap{max-width:1100px;margin:0 auto;padding:28px 20px 60px;position:relative}
+.c{position:absolute;border-radius:50%;pointer-events:none}
+h1{margin:0;font-size:38px;letter-spacing:.5px}
+.ul{width:70px;height:3px;background:var(--pur);margin:8px 0 10px}
+.sub{color:var(--mut);margin:0 0 22px}.sub b{color:#fff}
+.card{background:var(--card);border:1px solid var(--edge);border-radius:12px;padding:16px 18px;margin-bottom:16px}
+h2{margin:0 0 10px;font-size:18px}
+textarea{width:100%;background:#0f1634;color:var(--txt);border:1px solid var(--edge);border-radius:8px;padding:10px;font:inherit;resize:vertical}
+#req{min-height:130px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+button{font:inherit;cursor:pointer;border-radius:8px;border:1px solid var(--edge);background:#222d57;color:var(--txt);padding:8px 14px}
+button:hover{border-color:var(--pur)}
+.pri{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:700}
+.chip{font-size:14px;padding:5px 10px;color:var(--mut)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:800px){.grid{grid-template-columns:1fr}}
+.grid .card{margin:0}
+ul{list-style:none;margin:0;padding:0}
+li{display:flex;gap:8px;align-items:flex-start;margin-bottom:8px}
+li textarea{min-height:38px;overflow:hidden;padding:6px 8px}
+.x{padding:2px 9px;color:var(--mut)}
+.add{font-size:14px;padding:4px 10px;color:var(--mut)}
+.tag{font-size:12px;padding:2px 8px;border-radius:20px;margin-top:7px;white-space:nowrap;font-weight:700;color:#0f1428}
+.High{background:var(--org)}.Medium{background:var(--yel)}.Clarify{background:var(--cya)}
+.orig{font-size:17px;font-style:italic;white-space:pre-wrap}.msg{margin-bottom:12px}.who{font-size:12px;text-transform:uppercase;letter-spacing:.8px;color:var(--mut);margin-bottom:2px}.chg{border-color:var(--grn)}.chg div{margin:4px 0}#sl{flex:1;min-width:200px;background:#0f1634;color:var(--txt);border:1px solid var(--edge);border-radius:8px;padding:8px}button:disabled{opacity:.6;cursor:wait}
+@media print{:root{color-scheme:light;--bg:#fff;--card:#fff;--edge:#bbb;--txt:#111;--mut:#444}body{background:#fff}.noprint,.row,.add,.x,.c,#toast{display:none!important}textarea{background:#fff!important;color:#111!important;border:1px solid #ccc!important;resize:none}.card{break-inside:avoid}mark.ok{background:#d6efb5!important;color:#111}mark.v{background:#ffd9a0!important;color:#111}.bar{border:1px solid #bbb}h1,h2,.big,.orig,.who,.sub,.sub b,.note,#mode,label,mark.ok,mark.v{color:#111!important}h2{filter:none}}
+mark.ok{background:rgba(139,195,74,.25);color:#fff;border-radius:4px;padding:0 2px}
+mark.v{background:rgba(245,166,35,.35);color:#fff;border-radius:4px;padding:0 2px}
+.leg{font-size:13px;color:var(--mut);margin-top:8px;font-style:normal}
+.score{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.bar{flex:1;min-width:160px;height:10px;background:#0f1634;border-radius:6px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--org),var(--grn))}
+.big{font-size:30px;font-weight:700}
+.note{color:var(--mut);font-size:14px}
+input[type=checkbox]{margin-top:10px;accent-color:var(--grn);width:17px;height:17px}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--grn);color:#0f1428;padding:8px 16px;border-radius:8px;font-weight:700;display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <span class="c" style="width:70px;height:70px;background:#4876cf;right:30px;top:24px"></span>
+  <span class="c" style="width:70px;height:70px;border:1.5px solid #f5c518;right:60px;top:38px"></span>
+  <span class="c" style="width:60px;height:60px;border:1.5px solid #8bc34a;right:140px;top:20px"></span>
+  <h1>VYOM AI</h1><div class="ul"></div>
+  <p class="sub">Turning <b>vague project requests into clear actionable project briefs</b></p>
+
+  <div class="card noprint">
+    <h2>1. Paste the client's request</h2>
+    <textarea id="req" placeholder="Paste a chat message or email from your client here..."></textarea>
+    <div class="row">
+      <button class="pri" id="go">Create brief</button>
+      <span class="note">Try an example:</span>
+      <button class="chip" data-ex="0">Bakery website</button>
+      <button class="chip" data-ex="1">Delivery app</button>
+      <button class="chip" data-ex="2">Logo design</button>
+      <button class="chip" id="clr">Clear</button>
+      <label class="note"><input type="checkbox" id="useai" checked> Use AI</label>
+    </div>
+    <div class="note" id="modenote" style="margin-top:8px"></div>
+  </div>
+
+  <div class="card noprint" id="svcard" hidden><h2>Saved briefs</h2><ul id="saved"></ul></div>
+
+  <div id="out" hidden>
+    <div class="card">
+      <h2>Client messages (quoted)</h2>
+      <div id="orig"></div>
+      <div class="leg"><mark class="ok">green</mark> = concrete requirement &nbsp; <mark class="v">orange</mark> = unclear wording</div>
+    </div>
+    <div class="card score">
+      <div><div class="note">Project type</div><div id="ptype" style="font-weight:700"></div></div>
+      <div><div class="note">Brief clarity</div><div class="big" id="sc"></div></div>
+      <div class="bar"><i id="scb"></i></div>
+      <div class="note" id="scl"></div><div class="note" id="mode" style="font-weight:700;color:#c4b0ff"></div>
+    </div>
+    <div class="note" id="ver" style="margin-bottom:10px"></div><div class="card chg" id="chg" hidden></div>
+    <p class="note">Everything below is editable. Change the text, tick items, or add and remove lines.</p>
+    <div class="grid">
+      <div class="card"><h2 style="color:var(--grn)">Confirmed requirements</h2><ul id="l-confirmed"></ul></div>
+      <div class="card"><h2 style="color:var(--yel)">Unclear wording</h2><ul id="l-unclear"></ul></div>
+      <div class="card"><h2 style="color:var(--org)">Missing decisions</h2><ul id="l-missing"></ul></div>
+      <div class="card"><h2 style="color:var(--pur)">Deliverables checklist</h2><ul id="l-deliverables"></ul></div>
+    </div>
+    <div class="card" style="margin-top:16px"><h2 style="color:var(--cya)">Questions for the client</h2><ul id="l-questions"></ul></div>
+    <div class="card noprint" style="margin-top:16px"><h2 style="color:var(--grn)">Client replied? Paste the reply here</h2>
+      <textarea id="reply" rows="3" placeholder="Paste the client's answer. The brief updates: answered questions disappear and new details are added."></textarea>
+      <div class="row"><button class="pri" id="upd">Update brief</button></div></div>
+    <div class="card noprint" id="share" hidden><h2>Share link</h2><div class="row" style="margin-top:0"><input id="sl" readonly><button id="cpl">Copy link</button></div></div>
+    <div class="row">
+      <button class="pri" id="sv">Save &amp; get share link</button>
+      <button class="pri" id="pdf">Download PDF</button>
+      <button id="cpy">Copy full brief</button>
+      <button id="cpq">Copy questions only</button>
+      <button id="dl">Download .txt</button>
+    </div>
+  </div>
+</div>
+<div id="toast"></div>
+
+<script>
+/*ENGINE*/
+// ---- Word lists: how the system decides what is vague ----
+const VAGUE=['nice','modern','good','simple','clean','soon','asap','quick','quickly','cheap','affordable','professional','attractive','user-friendly','beautiful','awesome','better','fast','easy','some','few','many','something','stuff','etc','similar','unique','best','cool','premium','catchy','engaging','smooth','flexible','urgent','urgently','basic'];
+const ADVICE={soon:'deadline',asap:'deadline',quick:'deadline',quickly:'deadline',urgent:'deadline',urgently:'deadline',cheap:'budget',affordable:'budget'};
+const LOOK=['nice','modern','clean','beautiful','professional','attractive','cool','premium','catchy','awesome','unique','simple','basic'];
+// ---- Regex "detectors": things a client may or may not have said ----
+const D={
+ date:/(\d{1,2}(st|nd|rd|th)?\s+(of\s+)?(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*|(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s+\d{1,2}|\d{1,2}[\/-]\d{1,2}([\/-]\d{2,4})?|\b(within|in)\s+\d+\s*(day|week|month)s?|next\s+(week|month)|tomorrow|end of (the )?(week|month))/i,
+ money:/(₹|rs\.?\s?|inr|\$|usd|€)\s?\d|\d+\s?(k|lakh|lacs?|rupees|dollars)\b/i,
+ pages:/\b(\d+\s+pages?|home ?page|about( us)?|contact( us)?|services|pricing|gallery|portfolio|blog|menu|products?)\b/i,
+ pay:/\b(payments?|checkout|cart|order(ing|s)?|razorpay|stripe|upi|buy|sell|shop|store|e-?commerce)\b/i,
+ content:/\b(logo|photos?|images?|content|text|copy|brand|colou?rs?)\b/i,
+ ref:/\b(reference|similar to|inspired|example|www\.|https?:|\.com|\.in)\b/i,
+ host:/\b(domain|hosting|host|server|deploy)\b/i,
+ aud:/\b(customers?|users?|students?|audience|visitors?|patients?|clients?|buyers?|riders?|drivers?)\b/i,
+ plat:/\b(android|ios|iphone|cross.?platform|web app)\b/i,
+ login:/\b(login|log in|sign ?up|account|register|authentication)\b/i,
+ admin:/\b(admin|cms|update it myself|edit it myself|manage)\b/i,
+ goal:/\b(to (sell|get|increase|attract|show|book|collect|let|help|deliver|order)|so that|goal|purpose)\b/i,
+ appr:/\b(revisions?|approve|approval|sign.?off|feedback rounds?)\b/i,
+ fmt:/\b(png|jpg|svg|pdf|vector|ai file|print|social media|banner|poster|business card)\b/i,
+ count:/\b(\d+\s+(concepts?|options?|versions?|variations?|screens?|videos?|logos?))\b/i,
+ dur:/\b(\d+\s*(seconds?|secs?|minutes?|mins?))\b/i,
+ footage:/\b(footage|raw|clips?|voice ?over|music|script)\b/i,
+ feat:/\b(login|sign ?up|payments?|checkout|cart|booking|search|chat|notifications?|dashboard|admin|contact form|gallery|blog|tracking|map|menu|ordering|delivery|reviews?|profile|upload|cart|wishlist)\b/i
+};
+const TYPES=[['website',/\b(web ?site|web ?page|landing page|online store|web ?store)\b/i],['mobile app',/\b(app|application|android|ios|mobile)\b/i],['design / branding',/\b(logo|brand(ing)?|poster|banner|graphic|flyer|ui|ux)\b/i],['video',/\b(video|reel|animation|youtube)\b/i]];
+// ---- Checklist: details every brief of this type should have ----
+const CHECK={
+ common:[
+  ['goal','Goal of the project','High',D.goal,'What is the main goal of this project? What should it help you achieve?'],
+  ['aud','Target audience','Medium',D.aud,'Who will use or see this? Who is your audience?'],
+  ['date','Deadline / delivery date','High',D.date,'What is the exact date you need this delivered by?'],
+  ['money','Budget','High',D.money,'What is your budget range for this project?'],
+  ['appr','Approval and revisions','Medium',D.appr,'Who approves the final work, and how many rounds of changes are included?']],
+ 'website':[
+  ['pages','Pages and sections','High',D.pages,'Which pages do you need (for example Home, About, Contact)?'],
+  ['content','Content, logo and images','Medium',D.content,'Will you provide the text, logo and photos, or should we create them?'],
+  ['pay','Online ordering or payments','Medium',D.pay,'Do you need customers to order or pay online?'],
+  ['ref','Design references','Medium',D.ref,'Can you share 2 or 3 websites whose look you like?'],
+  ['host','Domain and hosting','Medium',D.host,'Do you already own a domain and hosting?'],
+  ['admin','Who updates the site later','Medium',D.admin,'Do you want to update the content yourself after launch?']],
+ 'mobile app':[
+  ['plat','Platform (Android, iOS or both)','High',D.plat,'Should the app work on Android, iPhone or both?'],
+  ['feat','Main features','High',D.feat,'What are the 3 to 5 most important things the app must do?'],
+  ['login','Login / user accounts','Medium',D.login,'Do users need to create an account or log in?'],
+  ['pay','Payments','Medium',D.pay,'Will users pay inside the app?'],
+  ['ref','Design references','Medium',D.ref,'Can you share apps whose look and flow you like?'],
+  ['host','Backend, hosting and store publishing','Medium',D.host,'Should we also publish the app on Play Store / App Store?']],
+ 'design / branding':[
+  ['fmt','Formats and where it will be used','High',D.fmt,'Where will this be used (print, social media, website) and in which file formats?'],
+  ['count','Number of concepts','Medium',D.count,'How many design options do you want to see first?'],
+  ['content','Brand details (name, colours, text)','Medium',D.content,'Do you have brand colours, a name, tagline or existing logo?'],
+  ['ref','Style references','Medium',D.ref,'Can you share designs you like?']],
+ 'video':[
+  ['dur','Video length','High',D.dur,'How long should the video be?'],
+  ['footage','Footage, script, music','High',D.footage,'Will you provide footage, script and music, or should we create them?'],
+  ['fmt','Platform and format','Medium',/\b(youtube|instagram|reels?|tiktok|1080|4k|vertical|horizontal)\b/i,'Where will the video be posted (YouTube, Instagram...)?'],
+  ['ref','Style references','Medium',D.ref,'Can you share videos whose style you like?']],
+ 'general project':[
+  ['feat','Specific features or tasks','High',D.feat,'What exactly should be included in this project?'],
+  ['ref','Examples or references','Medium',D.ref,'Can you share an example of something similar?']]
+};
+const DELIV={
+ 'website':['Agree page list and site structure','Design mockup for client approval','Responsive website (mobile + desktop)'],
+ 'mobile app':['Screen flow / wireframes','App UI design for approval','Working app build and testing'],
+ 'design / branding':['First concept drafts','Revisions after feedback','Final files in the agreed formats'],
+ 'video':['Script / storyboard','First cut for review','Final export in the agreed format'],
+ 'general project':['Written scope for client sign-off','First draft for review','Final delivery']};
+const FEATDEL=[[D.pay,'Online ordering / payments'],[D.login,'Login and user accounts'],[D.admin,'Admin area to update content'],[/\bcontact\b/i,'Contact form'],[/\b(booking|appointment)\b/i,'Booking feature'],[/\bgallery\b/i,'Photo gallery'],[/\bblog\b/i,'Blog section'],[/\bsearch\b/i,'Search'],[/\bchat\b/i,'Chat'],[/\b(tracking|map)\b/i,'Tracking / map']];
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const vre=new RegExp('\\b('+VAGUE.join('|')+')\\b','gi');
+
+function analyze(raw){
+  const text=raw.trim();
+  // 1. split the request into sentences
+  const sents=text.replace(/([.!?])\s+/g,'$1\n').split(/\n+/).map(s=>s.trim()).filter(Boolean);
+  // 2. detect project type
+  let type='general project';
+  for(const [t,re] of TYPES){if(re.test(text)){type=t;break;}}
+  const cl=[...CHECK.common,...CHECK[type]];
+  const concrete=s=>D.feat.test(s)||D.date.test(s)||D.money.test(s)||D.pages.test(s)||D.pay.test(s)||D.plat.test(s)||D.dur.test(s)||D.fmt.test(s)||TYPES.some(t=>t[1].test(s))||/\bfor (my|our|a|an|the)\s+\w+/i.test(s)||/\b\d+\b/.test(s);
+  const confirmed=[],unclear=[],okSet=new Set(),qs=[],seen=new Set();
+  sents.forEach(s=>{
+    const clean=s.replace(/^(hi|hello|hey|dear)\b[^,.!]*[,.!]?\s*/i,'').replace(/[.!?]+$/,'').trim();
+    const v=[...new Set((s.match(vre)||[]).map(x=>x.toLowerCase()))];
+    if(clean.length>3&&concrete(clean)){confirmed.push({text:clean,source:s});}
+    if(v.length)unclear.push({text:v.map(x=>'“'+x+'”').join(', ')+' in: "'+clean+'"',phrases:v});
+    v.forEach(w=>{ // one clarifying question per vague word
+      const k=ADVICE[w]||(LOOK.includes(w)?'look':w);if(seen.has(k))return;seen.add(k);
+      let q;
+      if(ADVICE[w]==='deadline')q='You said “'+w+'”. What is the exact date you need this by?';
+      else if(ADVICE[w]==='budget')q='You said “'+w+'”. What budget range do you have in mind?';
+      else if(k==='look')q='You said “'+w+'”. Can you share 2 or 3 examples you like, so we match your taste?';
+      else q='What exactly do you mean by “'+w+'”? A short example would help.';
+      qs.push({text:q,tag:'Clarify',for:k});});
+  });
+  // 3. check the checklist for missing details
+  const missing=[],mq=[];let found=0;
+  cl.forEach(([key,label,pri,re,q])=>{ if(re.test(text))found++; else{missing.push({text:label});mq.push({text:q,tag:pri,for:label});}});
+  mq.sort((a,b)=>(a.tag==='High'?0:1)-(b.tag==='High'?0:1));
+  // 4. deliverables
+  const del=[...DELIV[type]];
+  FEATDEL.forEach(([re,l])=>{if(re.test(text))del.splice(del.length-1,0,l);});
+  // 5. clarity score
+  let score=Math.round(found/cl.length*100)-unclear.reduce((n,u)=>n+u.text.split('”,').length,0)*4;
+  score=Math.max(5,Math.min(100,score));
+  return {type,sents,okSet,score,confirmed,unclear,missing,deliverables:del.map(t=>({text:t,done:false})),questions:[...mq,...qs]};
+}
+/*END*/
+// ---- Page code: shows the result, calls the AI, saves, shares ----
+const $=id=>document.getElementById(id);
+let S=null; // the current brief (orig, replies, type, lists, version, mode, id)
+const LISTS=['confirmed','unclear','missing','deliverables','questions'];
+const EX=["Hi, I need a website for my bakery. Make it look nice and modern. I want customers to see our cakes and order online. Need it soon.",
+"Hello, we want an app for our food delivery business. It should be simple and fast, with some nice features like tracking. Budget is around ₹50k. Need it by 15 January.",
+"Hey, I need a logo for my new startup. Something clean and professional, like big tech companies. Please do it quickly."];
+function fit(t){t.style.height='auto';t.style.height=t.scrollHeight+'px';}
+function list(n){
+  $('l-'+n).innerHTML=S[n].map((it,i)=>'<li>'+(n==='deliverables'?'<input type="checkbox" data-l="'+n+'" data-i="'+i+'" data-f="done"'+(it.done?' checked':'')+'>':'')+(it.tag?'<span class="tag '+it.tag+'">'+it.tag+'</span>':'')+'<textarea rows="1" data-l="'+n+'" data-i="'+i+'" data-f="text">'+esc(it.text)+'</textarea><button class="x" data-del="'+n+':'+i+'" title="Remove">×</button></li>').join('')+'<li><button class="add" data-add="'+n+'">+ Add line</button></li>';
+  $('l-'+n).querySelectorAll('textarea').forEach(fit);
+}
+function calcScore(b){const c=b.confirmed.length,m=b.missing.length,u=b.unclear.length;return c+m+u===0?0:Math.max(5,Math.min(100,Math.round(100*c/(c+m+0.5*u))));}
+// highlight: green = quoted as a requirement, orange = unclear wording
+function hl(msg){
+  const low=msg.toLowerCase(),f=new Array(msg.length).fill(0);
+  const mark=(q,bit)=>{q=(q||'').trim().toLowerCase();if(q.length<3)return;let i=0;while((i=low.indexOf(q,i))>=0){for(let k=i;k<i+q.length;k++)f[k]|=bit;i+=q.length;}};
+  S.confirmed.forEach(c=>mark(c.source,1));S.unclear.forEach(u=>(u.phrases||[]).forEach(p=>mark(p,2)));
+  let h='',i=0;
+  while(i<msg.length){let j=i;while(j<msg.length&&f[j]===f[i])j++;const t=esc(msg.slice(i,j));h+=f[i]&2?'<mark class="v">'+t+'</mark>':f[i]&1?'<mark class="ok">'+t+'</mark>':t;i=j;}
+  return h;
+}
+function render(){
+  $('out').hidden=false;S.score=calcScore(S);
+  $('orig').innerHTML=[S.orig,...S.replies].map((t,i)=>'<div class="msg"><div class="who">'+(i?'Client reply '+i:'Original request')+'</div><div class="orig">“'+hl(t)+'”</div></div>').join('');
+  $('ptype').textContent=S.type;$('sc').textContent=S.score+'%';$('scb').style.width=S.score+'%';
+  $('scl').textContent=S.score<40?'Needs a lot of clarification':S.score<70?'Partly clear':'Mostly clear';
+  $('mode').textContent=S.mode==='ai'?'✦ AI analysis':'Basic mode (rules)';
+  const v=S.verify;
+  $('ver').textContent='Version '+S.version+(S.mode==='ai'&&v?' · '+v.verified+' requirement'+(v.verified===1?'':'s')+' checked against the client’s own words'+(v.demoted?' · '+v.demoted+' unverified item'+(v.demoted===1?'':'s')+' moved to Unclear':''):'');
+  const c=$('chg');c.hidden=!(S.changes&&S.changes.length);
+  c.innerHTML=c.hidden?'':'<h2>What changed in version '+S.version+'</h2>'+S.changes.map(x=>'<div>• '+esc(x)+'</div>').join('');
+  LISTS.forEach(list);showLink();
+}
+function fromAI(b){return{type:b.projectType||'project',
+  confirmed:(b.confirmed||[]).map(c=>({text:c.text,source:c.source})),
+  unclear:(b.unclear||[]).map(u=>({text:(u.phrase?'“'+u.phrase+'” — ':'')+u.issue,phrases:u.phrase?[u.phrase]:[]})),
+  missing:(b.missing||[]).map(t=>({text:String(t)})),
+  deliverables:(b.deliverables||[]).map(t=>({text:String(t),done:false})),
+  questions:(b.questions||[]).map(q=>({text:q.text,tag:q.priority==='High'?'High':'Medium'})),
+  changes:b.changes||[],verify:b.verification};}
+const forAI=()=>({projectType:S.type,confirmed:S.confirmed.map(c=>({text:c.text,source:c.source||''})),unclear:S.unclear.map(u=>({phrase:(u.phrases||[])[0]||'',issue:u.text})),missing:S.missing.map(m=>m.text),deliverables:S.deliverables.map(d=>d.text),questions:S.questions.map(q=>({text:q.text,priority:q.tag}))});
+async function api(path,body,method){
+  const r=await fetch(path,{method:method||'POST',headers:{'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});
+  if(!r.ok){const e=new Error('HTTP '+r.status);e.status=r.status;throw e;}return r.json();}
+function busy(on,btn,label,orig){btn.disabled=on;btn.textContent=on?label:orig;}
+const note=m=>$('modenote').textContent=m||'';
+// ---- 1. create a brief (AI first, rules as a safe fallback) ----
+async function create(){
+  const v=$('req').value.trim();if(v.length<5){toast('Paste a request first');return;}
+  busy(true,$('go'),'Analysing…','Create brief');note('');let b=null,mode='basic';
+  if($('useai').checked){try{b=fromAI((await api('/api/analyze',{action:'create',text:v})).brief);mode='ai';}catch(e){note('AI is not available right now ('+e.message+'). Basic mode was used instead.');}}
+  if(!b){const r=analyze(v);b={type:r.type,confirmed:r.confirmed,unclear:r.unclear,missing:r.missing,deliverables:r.deliverables,questions:r.questions,changes:[]};}
+  S={orig:v,replies:[],version:1,mode,id:null,...b};history.replaceState(null,'',location.pathname);
+  render();busy(false,$('go'),'','Create brief');$('out').scrollIntoView({behavior:'smooth'});
+}
+// ---- 2. update the brief when the client replies ----
+function ruleUpdate(r,replies){
+  const N=analyze([S.orig,...replies].join('\n')),R=analyze(r),still=new Set(N.missing.map(m=>m.text)),ch=[],resolved=new Set();
+  S.missing.forEach(m=>{if(!still.has(m.text)){resolved.add(m.text);ch.push('Resolved: '+m.text);}});
+  const keys=new Set();if(D.date.test(r))keys.add('deadline');if(D.money.test(r))keys.add('budget');if(D.ref.test(r))keys.add('look');
+  const missing=S.missing.filter(m=>!resolved.has(m.text));
+  const questions=S.questions.filter(q=>!(q.for&&(resolved.has(q.for)||keys.has(q.for))));
+  const gone=S.questions.length-questions.length;if(gone)ch.push(gone+' question'+(gone>1?'s':'')+' answered and removed');
+  const confirmed=[...S.confirmed];R.confirmed.forEach(c=>{confirmed.push({text:'(Client reply) '+c.text,source:c.source});ch.push('New requirement: '+c.text);});
+  const unclear=[...S.unclear];R.unclear.forEach(u=>{unclear.push(u);ch.push('New unclear wording: '+u.phrases.join(', '));});
+  R.questions.filter(q=>q.tag==='Clarify').forEach(q=>{if(!questions.some(x=>x.for===q.for))questions.push(q);});
+  if(!ch.length)ch.push('No new details found in this reply.');
+  ch.push(missing.length+' decision'+(missing.length===1?'':'s')+' still missing');
+  return{type:S.type,confirmed,unclear,missing,questions,deliverables:S.deliverables,changes:ch};
+}
+async function update(){
+  const r=$('reply').value.trim();if(!S||r.length<2){toast('Paste the client’s reply first');return;}
+  busy(true,$('upd'),'Updating…','Update brief');note('');const replies=[...S.replies,r];let nb=null,mode='basic';
+  if($('useai').checked){try{nb=fromAI((await api('/api/analyze',{action:'update',text:S.orig,replies,brief:forAI()})).brief);
+    nb.deliverables.forEach(d=>{if(S.deliverables.some(o=>o.done&&o.text===d.text))d.done=true;});mode='ai';}catch(e){note('AI is not available right now ('+e.message+'). Basic mode was used instead.');}}
+  if(!nb)nb=ruleUpdate(r,replies);
+  S={...S,...nb,replies,version:S.version+1,mode};$('reply').value='';render();busy(false,$('upd'),'','Update brief');$('chg').scrollIntoView({behavior:'smooth'});
+}
+// ---- 3. save, share link, saved list, PDF ----
+const LS='vyom_saved_v3';
+const saved=()=>{try{return JSON.parse(localStorage.getItem(LS)||'[]');}catch(e){return[];}};
+const putSaved=a=>{try{localStorage.setItem(LS,JSON.stringify(a.slice(0,30)));}catch(e){}};
+const shareUrl=()=>location.origin+location.pathname+'?b='+S.id;
+function showLink(){$('share').hidden=!S.id;if(S.id)$('sl').value=shareUrl();}
+async function save(){
+  if(!S)return;S.savedAt=new Date().toISOString();S.lk=S.lk||'l'+Date.now().toString(36);
+  const mine=saved().some(x=>x.id&&x.id===S.id);let shared=false;
+  try{const d=await api('/api/briefs',{id:S.id,brief:JSON.parse(JSON.stringify(S))},mine?'PUT':'POST');S.id=d.id;shared=true;}catch(e){}
+  const title=S.type+': '+S.orig.slice(0,45)+(S.orig.length>45?'…':'');
+  putSaved([{lk:S.lk,id:S.id,title,date:S.savedAt,data:JSON.parse(JSON.stringify(S))},...saved().filter(x=>x.lk!==S.lk)]);
+  if(shared)history.replaceState(null,'','?b='+S.id);
+  showLink();renderSaved();toast(shared?'Saved! Share link is ready':'Saved on this device (the share link works on the online version)');
+}
+function renderSaved(){
+  const a=saved();$('svcard').hidden=!a.length;
+  $('saved').innerHTML=a.map(x=>'<li><div style="flex:1"><b>'+esc(x.title)+'</b><div class="note">'+new Date(x.date).toLocaleString()+(x.id?' · shared':' · this device')+'</div></div><button data-open="'+x.lk+'">Open</button><button class="x" data-rm="'+x.lk+'" title="Delete">×</button></li>').join('');
+}
+async function openShared(id){
+  try{const d=await api('/api/briefs?id='+encodeURIComponent(id),null,'GET');if(!d.brief||!d.brief.orig)throw 0;S=d.brief;S.replies=S.replies||[];render();}
+  catch(e){toast('Could not open that brief');}
+}
+function briefText(onlyQ){
+  const L=n=>S[n].map(i=>'- '+i.text).join('\n')||'- (none)';
+  const Q=S.questions.map((q,i)=>(i+1)+'. '+q.text).join('\n');
+  if(onlyQ)return 'Hi! Before we start, I have a few quick questions so I can deliver exactly what you want:\n\n'+Q+'\n\nThank you!';
+  return 'PROJECT BRIEF ('+S.type+') - version '+S.version+'\nClarity score: '+S.score+'%\n\nORIGINAL REQUEST\n"'+S.orig+'"\n'+S.replies.map((r,i)=>'\nCLIENT REPLY '+(i+1)+'\n"'+r+'"\n').join('')+'\nCONFIRMED REQUIREMENTS\n'+L('confirmed')+'\n\nUNCLEAR WORDING\n'+L('unclear')+'\n\nMISSING DECISIONS\n'+L('missing')+'\n\nDELIVERABLES CHECKLIST\n'+S.deliverables.map(i=>'- ['+(i.done?'x':' ')+'] '+i.text).join('\n')+'\n\nQUESTIONS FOR THE CLIENT\n'+Q+'\n';
+}
+function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';setTimeout(()=>t.style.display='none',2200);}
+function copy(txt){
+  const ok=()=>toast('Copied!');
+  if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(txt).then(ok,()=>fb());else fb();
+  function fb(){const a=document.createElement('textarea');a.value=txt;document.body.appendChild(a);a.select();try{document.execCommand('copy');ok();}catch(e){toast('Press Ctrl+C to copy');}a.remove();}
+}
+$('go').onclick=create;$('upd').onclick=update;$('sv').onclick=save;
+$('pdf').onclick=()=>{document.title='Project brief - VYOM AI';toast('Choose “Save as PDF” as the printer');setTimeout(()=>window.print(),600);};
+$('cpl').onclick=()=>copy($('sl').value);
+document.querySelectorAll('[data-ex]').forEach(b=>b.onclick=()=>{$('req').value=EX[b.dataset.ex];create();});
+$('clr').onclick=()=>{$('req').value='';$('out').hidden=true;S=null;note('');history.replaceState(null,'',location.pathname);};
+$('cpy').onclick=()=>copy(briefText(false));$('cpq').onclick=()=>copy(briefText(true));
+$('dl').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([briefText(false)],{type:'text/plain'}));a.download='project-brief.txt';a.click();};
+document.addEventListener('input',e=>{const d=e.target.dataset;if(d&&d.l){S[d.l][d.i][d.f]=d.f==='done'?e.target.checked:e.target.value;if(e.target.tagName==='TEXTAREA')fit(e.target);}});
+document.addEventListener('click',e=>{
+  const d=e.target.dataset;
+  if(d.del){const [n,i]=d.del.split(':');S[n].splice(+i,1);list(n);}
+  if(d.add){S[d.add].push({text:'',done:false});list(d.add);const t=document.querySelectorAll('#l-'+d.add+' textarea');t[t.length-1].focus();}
+  if(d.open){const x=saved().find(y=>y.lk===d.open);if(x){S=JSON.parse(JSON.stringify(x.data));S.replies=S.replies||[];$('req').value=S.orig;render();$('out').scrollIntoView({behavior:'smooth'});}}
+  if(d.rm){putSaved(saved().filter(y=>y.lk!==d.rm));renderSaved();}
+});
+renderSaved();
+const qb=new URLSearchParams(location.search).get('b');if(qb)openShared(qb);
+
+</script>
+</body>
+</html>

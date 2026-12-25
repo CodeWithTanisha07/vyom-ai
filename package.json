@@ -1,0 +1,8 @@
+{
+  "name": "vyom-ai",
+  "version": "3.0.0",
+  "private": true,
+  "type": "module",
+  "description": "VYOM AI - turns vague client requests into clear project briefs",
+  "dependencies": { "@netlify/blobs": "^11.1.0" }
+}
