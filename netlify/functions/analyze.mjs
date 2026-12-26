@@ -18,22 +18,48 @@ If the user message says MODE: UPDATE, you are given the current brief and a new
 Output schema:
 {"projectType":"","confirmed":[{"text":"","source":""}],"unclear":[{"phrase":"","issue":""}],"missing":[""],"deliverables":[""],"questions":[{"text":"","priority":"High"}],"changes":[""]}`;
 
+async function geminiCall(key, model, userText) {
+  const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+    body: JSON.stringify({
+      systemInstruction: { parts: [{ text: SYSTEM }] },
+      contents: [{ role: 'user', parts: [{ text: userText }] }],
+      generationConfig: { responseMimeType: 'application/json', temperature: 0.2 }
+    })
+  });
+  if (!r.ok) {
+    const e = new Error('AI_HTTP_' + r.status);
+    e.upstream = r.status; e.detail = (await r.text().catch(() => '')).slice(0, 300);
+    throw e;
+  }
+  const d = await r.json();
+  return (d.candidates?.[0]?.content?.parts || []).filter(p => !p.thought).map(p => p.text || '').join('');
+}
+
+// If the chosen model is not available for this key, ask Google which models exist and pick a Flash one.
+async function pickGeminiModel(key) {
+  const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200', { headers: { 'x-goog-api-key': key } });
+  if (!r.ok) return null;
+  const d = await r.json();
+  const names = (d.models || [])
+    .filter(m => (m.supportedGenerationMethods || []).includes('generateContent') && /flash/i.test(m.name) && !/(image|tts|live|audio|embedding|thinking|exp)/i.test(m.name))
+    .map(m => m.name.replace('models/', ''));
+  return names.find(n => /lite/i.test(n)) || names[0] || null;
+}
+
 async function callLLM(userText) {
   const gKey = process.env.GEMINI_API_KEY, aKey = process.env.ANTHROPIC_API_KEY;
   if (gKey) {
     const model = process.env.GEMINI_MODEL || 'gemini-2.5-flash-lite';
-    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': gKey },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: SYSTEM }] },
-        contents: [{ role: 'user', parts: [{ text: userText }] }],
-        generationConfig: { responseMimeType: 'application/json', temperature: 0.2 }
-      })
-    });
-    if (!r.ok) throw new Error('AI_HTTP_' + r.status);
-    const d = await r.json();
-    return d.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('') || '';
+    try { return await geminiCall(gKey, model, userText); }
+    catch (e) {
+      if (e.upstream === 404 || e.upstream === 400) {
+        const alt = await pickGeminiModel(gKey);
+        if (alt && alt !== model) { console.log('Switching model to', alt); return await geminiCall(gKey, alt, userText); }
+      }
+      throw e;
+    }
   }
   if (aKey) {
     const r = await fetch('https://api.anthropic.com/v1/messages', {
@@ -45,7 +71,7 @@ async function callLLM(userText) {
         messages: [{ role: 'user', content: userText }]
       })
     });
-    if (!r.ok) throw new Error('AI_HTTP_' + r.status);
+    if (!r.ok) { const e = new Error('AI_HTTP_' + r.status); e.upstream = r.status; e.detail = (await r.text().catch(() => '')).slice(0, 300); throw e; }
     const d = await r.json();
     return d.content?.map(c => c.text || '').join('') || '';
   }
@@ -97,7 +123,10 @@ export default async (req) => {
     const brief = verify(raw, [text, ...replies]);
     return J({ brief });
   } catch (e) {
-    return J({ error: String(e.message || e) }, e.message === 'NO_KEY' ? 501 : 502);
+    console.log('AI error:', e.message, e.detail || '');
+    // 501 = no key set, 4xx = Google's own error (429 = free limit reached, 403 = key problem), 424 = model not found, 502 = other
+    const st = e.message === 'NO_KEY' ? 501 : e.upstream === 404 ? 424 : (e.upstream >= 400 && e.upstream < 500) ? e.upstream : 502;
+    return J({ error: String(e.message || e), detail: e.detail || '' }, st);
   }
 };
 export const config = { path: '/api/analyze' };
